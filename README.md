@@ -116,6 +116,9 @@ All macros are explained in the guide: [How the macros work](https://raven3dtech
 
 These are coming soon to the RavenOS app.
 
+### RavenOS on Kalico
+A RavenOS version on **Kalico**, as well as mainline Klipper, with the RavenOS Configurator and the RavenOS Flashing Tool.
+
 ### Standalone RavenOS Configurator
 For printers that don't run RavenOS. Use the Configurator on its own with **mainline Klipper** or **Kalico**: pick your printer, flash its boards and get a `printer.cfg` to start with. It never replaces your own `printer.cfg`.
 
