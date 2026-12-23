@@ -135,6 +135,9 @@ The new version installs beside the old one, and the Pi goes back by itself if i
 ### Intel NUC and x86 PCs
 Run RavenOS on an Intel NUC or another x86 mini PC instead of a Raspberry Pi.
 
+### Other host boards
+Run RavenOS on other boards with 4 GB or more that run Debian, such as the BTT CB1 and CB2, Orange Pi, Radxa and Fly Pi, using the maker's own Armbian or Debian image.
+
 Ideas or wishes? Tell us on [Discord](https://discord.gg/Udsu4x6rMU) or open an [issue](https://github.com/Raven3DTech/RavenOS/issues).
 
 ---
