@@ -132,6 +132,9 @@ Easy board flashing for everyone. Only flash a board, over USB, CAN or SD card, 
 ### A/B upgrades
 The new version installs beside the old one, and the Pi goes back by itself if it doesn't start.
 
+### Intel NUC and x86 PCs
+Run RavenOS on an Intel NUC or another x86 mini PC instead of a Raspberry Pi.
+
 Ideas or wishes? Tell us on [Discord](https://discord.gg/Udsu4x6rMU) or open an [issue](https://github.com/Raven3DTech/RavenOS/issues).
 
 ---
