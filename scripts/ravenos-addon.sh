@@ -15,6 +15,10 @@
 # Add-ons:
 #   beacon   Beacon probe plugin (beacon3d/beacon_klipper, GPL-3.0). Its firmware is not flashed here: Beacon's own
 #            install.sh does that when Moonraker updates it. (install / status only)
+#   cartographer  Cartographer probe plugin (Cartographer3D/cartographer3d-plugin, GPL-3.0), Cartographer's own way:
+#            the PyPI package (cartographer3d-plugin 1.11.0 when first installed; Moonraker's stable channel updates it
+#            after that) and a one-line cartographer.py that imports it. Its firmware is not flashed here. Beacon and
+#            Cartographer can both be installed; a printer.cfg uses one of them. (install / status only)
 #   Every other add-on (drivers', MMU/MCU units') comes from our library and is installed by ravenos-addon.py, which
 #   the app feeds the library entry (design-hardware-profiler §3.6a). No part is known by name here.
 #
@@ -82,9 +86,59 @@ beacon_install() {
     fi
 }
 
+# ---- cartographer ----
+# Cartographer's own way (its scripts/install.sh): the package from PyPI into klippy-env, and a one-line cartographer.py
+# in klippy/plugins (Kalico) or klippy/extras that imports it. Not a symlink, so link_module isn't used.
+carto_pkg="cartographer3d-plugin"
+carto_version="1.11.0"
+carto_line="from cartographer.extra import *"
+carto_file() {
+    if [ -d "$klipper/klippy/plugins" ]; then echo "$klipper/klippy/plugins/cartographer.py"; else echo "$extras/cartographer.py"; fi
+}
+carto_has_pkg() {
+    "$kenv/bin/python" -c 'import importlib.metadata as m, sys; m.version(sys.argv[1])' "$carto_pkg" 2>/dev/null
+}
+cartographer_status() {
+    local f
+    f="$(carto_file)"
+    carto_has_pkg && [ -f "$f" ] && [ ! -L "$f" ] && [ "$(cat "$f")" = "$carto_line" ] && echo installed || echo missing
+}
+cartographer_install() {
+    local f n
+    f="$(carto_file)"
+    n="${f#"$klipper"/}"
+    if [ -L "$f" ] || { [ -e "$f" ] && [ "$(cat "$f")" != "$carto_line" ]; }; then
+        say "Klipper already has a different $n (the old Cartographer plugin?), not replacing it" >&2
+        return 1
+    fi
+    if ! "$kenv/bin/python" -c 'import numpy, sys; sys.exit(tuple(map(int, numpy.__version__.split(".")[:2])) < (1, 16))' 2>/dev/null; then
+        say "installing Python package numpy, this can take a while"
+        "$kenv/bin/pip" install -q "numpy~=1.16"
+        changed=1
+    fi
+    if ! carto_has_pkg; then
+        say "downloading the Cartographer plugin ($carto_pkg $carto_version)"
+        "$kenv/bin/pip" install -q "$carto_pkg==$carto_version"
+        changed=1
+    fi
+    if [ ! -f "$f" ]; then
+        echo "$carto_line" > "$f"
+        say "added $n to Klipper"
+        changed=1
+    fi
+    if [ "$n" = "klippy/extras/cartographer.py" ] && [ -d "$klipper/.git" ]; then
+        grep -qxF "$n" "$exclude" 2>/dev/null || echo "$n" >> "$exclude"
+    fi
+    if [ -f "$conf" ] && ! grep -q '^\[update_manager cartographer_plugin\]' "$conf"; then
+        printf '\n[update_manager cartographer_plugin]\ntype: python\nchannel: stable\nvirtualenv: %s\nproject_name: %s\nis_system_service: False\nmanaged_services: klipper\ninfo_tags:\n  desc=Cartographer Probe\n' \
+            "${kenv/#$HOME/\~}" "$carto_pkg" >> "$conf"
+        say "added to Moonraker's update list"
+    fi
+}
+
 case "$cmd:$name" in
-install:beacon | status:beacon) ;;
-remove:beacon) say "removing beacon isn't supported yet" >&2; exit 3 ;;
+install:beacon | status:beacon | install:cartographer | status:cartographer) ;;
+remove:beacon | remove:cartographer) say "removing $name isn't supported yet" >&2; exit 3 ;;
 install:* | status:* | remove:*) say "unknown add-on '$name'" >&2; exit 3 ;;
 *) echo "usage: ravenos-addon.sh install|status|remove <name>" >&2; exit 2 ;;
 esac

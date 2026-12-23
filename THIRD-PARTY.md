@@ -19,6 +19,8 @@ RavenOS is GPL-3.0-or-later (see `LICENSE`). It uses the software below; each ke
 | TMC-4671 | GPL-3.0 | https://github.com/andrewmcgr/tmc-4671 | linked into Klipper by `scripts/klipper-plugins.sh` where a motor uses it |
 | KlipperScreen | AGPL-3.0 | https://github.com/KlipperScreen/KlipperScreen | touchscreen interface, installed from upstream when picked |
 | Moonraker Timelapse | GPL-3.0 | https://github.com/mainsail-crew/moonraker-timelapse | timelapse, installed from upstream unless switched off |
+| Beacon Klipper | GPL-3.0 | https://github.com/beacon3d/beacon_klipper | Beacon probe plugin, cloned and linked into Klipper by `scripts/ravenos-addon.sh` when the printer has a Beacon |
+| Cartographer3D Plugin | GPL-3.0 | https://github.com/Cartographer3D/cartographer3d-plugin | Cartographer probe plugin, installed from PyPI into Klipper's Python by `scripts/ravenos-addon.sh` when the printer has a Cartographer |
 
 ## The RavenOS app
 
