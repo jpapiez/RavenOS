@@ -112,6 +112,25 @@ All macros are explained in the guide: [How the macros work](https://raven3dtech
 - **Open printer library:** every brand is welcome, and the community can submit printers and boards.
 - **A/B upgrades** *(coming soon)*: the new version installs beside the old one, and the Pi goes back by itself if it doesn't start.
 
+## Roadmap
+
+These are coming soon to the RavenOS app.
+
+### Standalone RavenOS Configurator
+For printers that don't run RavenOS. Use the Configurator on its own with **mainline Klipper** or **Kalico**: pick your printer, flash its boards and get a `printer.cfg` to start with. It never replaces your own `printer.cfg`.
+
+<img src="https://raven3dtech.github.io/readme/roadmap-configurator.png" alt="Standalone RavenOS Configurator, coming soon" width="600">
+
+### Standalone RavenOS Flashing Tool
+Easy board flashing for everyone. Only flash a board, over USB, CAN or SD card, for Klipper or Kalico. Everything else on your printer stays as it is.
+
+<img src="https://raven3dtech.github.io/readme/roadmap-flashing-tool.png" alt="Standalone RavenOS Flashing Tool, coming soon" width="600">
+
+### A/B upgrades
+The new version installs beside the old one, and the Pi goes back by itself if it doesn't start.
+
+Ideas or wishes? Tell us on [Discord](https://discord.gg/Udsu4x6rMU) or open an [issue](https://github.com/Raven3DTech/RavenOS/issues).
+
 ---
 
 ## What's in this repo
