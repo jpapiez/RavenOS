@@ -98,17 +98,28 @@ carto_file() {
 carto_has_pkg() {
     "$kenv/bin/python" -c 'import importlib.metadata as m, sys; m.version(sys.argv[1])' "$carto_pkg" 2>/dev/null
 }
+carto_other() { # prints a cartographer.py Klipper would also load (old plugin, or extras next to Kalico's plugins)
+    local f g
+    f="$(carto_file)"
+    for g in "$extras/cartographer.py" "$klipper/klippy/plugins/cartographer.py"; do
+        if [ -L "$g" ] || { [ -e "$g" ] && { [ "$g" != "$f" ] || [ "$(cat "$g")" != "$carto_line" ]; }; }; then
+            echo "${g#"$klipper"/}"
+            return
+        fi
+    done
+}
 cartographer_status() {
     local f
     f="$(carto_file)"
-    carto_has_pkg && [ -f "$f" ] && [ ! -L "$f" ] && [ "$(cat "$f")" = "$carto_line" ] && echo installed || echo missing
+    carto_has_pkg && [ -f "$f" ] && [ -z "$(carto_other)" ] && echo installed || echo missing
 }
 cartographer_install() {
-    local f n
+    local f n o
     f="$(carto_file)"
     n="${f#"$klipper"/}"
-    if [ -L "$f" ] || { [ -e "$f" ] && [ "$(cat "$f")" != "$carto_line" ]; }; then
-        say "Klipper already has a different $n (the old Cartographer plugin?), not replacing it" >&2
+    o="$(carto_other)"
+    if [ -n "$o" ]; then
+        say "Klipper already has a different $o (the old Cartographer plugin?), not replacing it. Remove it (and the old plugin's [update_manager] section in moonraker.conf), then run this again" >&2
         return 1
     fi
     if ! "$kenv/bin/python" -c 'import numpy, sys; sys.exit(tuple(map(int, numpy.__version__.split(".")[:2])) < (1, 16))' 2>/dev/null; then
