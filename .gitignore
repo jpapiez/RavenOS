@@ -1,0 +1,6 @@
+# Written per printer by the RavenOS Configurator: never in git, so Mainsail's updates stay clean
+/settings/
+# Each board's final firmware build settings, kept on the Pi by ravenos-flash.sh (T7): per printer, never in git
+/firmware/
+# Python caches (from py_compile / local checks)
+__pycache__/

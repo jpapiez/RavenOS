@@ -1,0 +1,53 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later · Copyright (C) 2026 ECOM Extensions Pty Ltd -->
+<!-- "Configurator" in Mainsail's sidebar lands here (Q42, DESIGN-OWN-ENGINE §4): it opens the
+     RavenOS desktop app on this printer, then goes back to Mainsail. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurator · Raven 3D Tech</title>
+<link rel="icon" href="/.theme/favicon-32x32.png">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0f14; color: #fff;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .card { background: #1a1d27; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 2rem 2.25rem;
+          max-width: 30rem; margin: 1rem; text-align: center; }
+  h1 { font-size: 1.35rem; margin: 0 0 .5rem; }
+  p { color: #a1a1aa; margin: .5rem 0 1.25rem; }
+  .row { display: flex; gap: .75rem; justify-content: center; flex-wrap: wrap; }
+  a.btn { display: inline-block; min-height: 44px; box-sizing: border-box; padding: .6rem 1.2rem; border-radius: 10px;
+          text-decoration: none; font-weight: 600; color: #fff; border: 1px solid rgba(255,255,255,.15); }
+  a.btn.primary { background: #72b41a; border-color: #72b41a; color: #0d0f14; }
+  a.btn:focus-visible { outline: 2px solid #86cc2a; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Opening RavenOS…</h1>
+  <p id="msg">The configurator opens in the desktop app on your PC, with this printer and its settings loaded.</p>
+  <div class="row">
+    <a class="btn primary" id="again" href="#">Open the app</a>
+    <a class="btn" href="/">Back to Mainsail</a>
+  </div>
+</div>
+<script>
+(async () => {
+  // The Pi's address as this browser reached it (survives IP changes); Moonraker's hostname picks the printer in the app.
+  const q = new URLSearchParams({ host: location.host });
+  try {
+    const r = await fetch('/printer/info', { cache: 'no-store' });
+    const name = (await r.json())?.result?.hostname;
+    if (typeof name === 'string' && name) q.set('name', name);
+  } catch { /* the app finds the name itself */ }
+  const link = 'r3dtech://configure?' + q;
+  const again = document.getElementById('again');
+  again.href = link;
+  location.href = link;
+  // Back to Mainsail once the app has taken over (the page stays if the browser asked first).
+  setTimeout(() => { if (document.hasFocus() === false && history.length > 1) history.back(); }, 2500);
+})();
+</script>
+</body>
+</html>
